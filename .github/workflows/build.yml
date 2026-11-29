@@ -25,12 +25,11 @@ jobs:
           gradle-version: '8.7'
 
       - name: Build Debug APK
-        working-directory: ./viido
         run: gradle assembleDebug --stacktrace
 
       - name: Upload Viido APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: Viido-debug-apk
-          path: viido/app/build/outputs/apk/debug/*.apk
+          path: app/build/outputs/apk/debug/*.apk
           
