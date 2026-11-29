@@ -24,12 +24,29 @@ jobs:
         with:
           gradle-version: '8.7'
 
+      - name: Extract viido.zip
+        run: |
+          mkdir -p build_src
+          unzip -o viido.zip -d build_src
+          find build_src -maxdepth 4
+
       - name: Build Debug APK
-        run: gradle assembleDebug --stacktrace
+        run: |
+          if [ -f "build_src/build.gradle.kts" ]; then
+            PROJECT_DIR="build_src"
+          elif [ -f "build_src/viido/build.gradle.kts" ]; then
+            PROJECT_DIR="build_src/viido"
+          else
+            PROJECT_DIR=$(dirname "$(find build_src -name 'build.gradle.kts' | head -n 1)")
+          fi
+          echo "Using project directory: $PROJECT_DIR"
+          gradle -p "$PROJECT_DIR" assembleDebug --stacktrace
+          mkdir -p apk_out
+          find "$PROJECT_DIR/app/build/outputs/apk/debug" -name "*.apk" -exec cp {} apk_out/ \;
 
       - name: Upload Viido APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: Viido-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
+          path: apk_out/*.apk
           
