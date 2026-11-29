@@ -24,11 +24,11 @@ jobs:
         with:
           gradle-version: '8.7'
 
-      - name: Extract viido.zip
+      - name: Extract and patch viido.zip
         run: |
           mkdir -p build_src
           unzip -o viido.zip -d build_src
-          find build_src -maxdepth 4
+          find build_src -name "MainActivity.kt" -exec sed -i 's/Regex("https?:\/\/\\S+")/Regex("""https?:\/\/\\S+""")/g' {} +
 
       - name: Build Debug APK
         run: |
